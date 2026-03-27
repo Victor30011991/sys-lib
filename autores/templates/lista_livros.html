@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block titulo %} Lista de Autores {% endblock %}
+{% block conteudo %}
+<h1 class="mb-4">Lista de Autores</h1>
+
+{% if autor.is_authenticated %}
+<a href="{% url 'autores:lista' %}" class="btn btn-primary mb-3"> Livro </a>
+<a href="{% url 'autores:autor' %}" class="btn btn-primary mb-3"> Autor </a>
+<a href="{% url 'categorias:lista' %}" class="btn btn-primary mb-3"> Autores </a>
+
+{% endif %}
+<div class="row">
+  {% for autor in autores %}
+  <div class="col-md-4 mb-4">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body">
+        <h5>{{autor.titulo}}</h5>
+        <h6 class="tex-muted">{{autor.autor.first_name}} {{autor.autor.last_name}}</h6>
+        <p>{{autor.descricao| truncatechars:120}}</p>
+        <p class="text-muted">{{autor.categoria.nome}}</p>
+        <a href="{% url 'autores:detalhes' autor.pk %}" class="btn btn-sm btn-primary">
+          Detalhes
+        </a>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <p>nenhum autor cadastrado.</p>
+  {% endfor %}
+</div>
+{% endblock %}

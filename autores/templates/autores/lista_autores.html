@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block titulo %} Autores {% endblock %}
+
+{% block conteudo %}
+
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Autores</h2>
+        {# Corrigido de autor.is_authenticated para user.is_authenticated #}
+        {% if user.is_authenticated %}
+            <a href="{% url 'autores:criar' %}" class="btn btn-primary">
+            Novo Autor
+            </a>
+        {% endif %}
+    </div>
+    
+    <form method="GET" action="{% url 'autores:lista' %}" class="row g-3 mb-4">
+        <div class="col-md-4">
+            <input type="text"
+                name="nome"
+                value="{{ request.GET.nome }}"
+                class="form-control"
+                placeholder="Buscar por nome">
+        </div>
+            <div class="col-md-4">
+                <select name="tipo_filtro" class="form-select">
+                    <option value="">Todos os tipos</option>
+                    {# Acessamos as escolhas do Model através da lista 'autores' #}
+                    {% for valor, label in autores.model.TIPO_USUARIO %}
+                        <option value="{{ valor }}" {% if request.GET.tipo_filtro == valor %}selected{% endif %}>
+                        {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Filtrar</button>
+            </div>
+        </form>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Nome</th>
+            {% if user.is_authenticated %}
+            <th class="text-end"> Ações</th>
+            {% endif %}
+        </tr>
+    </thead>
+    <tbody>
+        {# Mudamos o nome aqui para 'autor' para ficar coerente com o resto #}
+        {% for autor in autores %}
+        <tr>
+            {# Agora autor.titulo vai funcionar porque a variável do for é 'autor' #}
+            <td>{{ autor.username }}</td>
+            
+            {% if user.is_authenticated %}
+            <td class="text-end">
+                <a href="{% url 'autores:editar' autor.pk %}" class="btn btn-sm btn-outline-secondary">
+                    Editar
+                </a>
+                <a href="{% url 'autores:excluir' autor.pk %}" class="btn btn-sm btn-outline-danger">
+                    Excluir
+                </a>
+            </td>
+            {% endif %}
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="3">Nenhum autor cadastrado.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
